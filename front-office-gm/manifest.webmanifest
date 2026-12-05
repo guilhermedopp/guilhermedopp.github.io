@@ -1,0 +1,2 @@
+{"name":"Front Office GM","short_name":"FO GM","description":"Jogo de GM da NBA com as regras do CBA","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#161a21","theme_color":"#161a21","lang":"pt-BR",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
