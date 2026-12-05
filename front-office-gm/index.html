@@ -593,7 +593,7 @@ function preseasonSetup(first){if(!first){processSheets(true);for(const p of S.p
 function startSeason(){S.jobs=[];const n=std(S.userTid).length;if(n<13||n>15){MSG=`Seu elenco precisa ter entre 13 e 15 contratos padrão (tem ${n}). ${n>15?'Dispense ou troque jogadores.':'Contrate agentes livres.'}`;return}
  for(const t of S.teams)if(t.tid!==S.userTid)aiFix(t,13,15);for(const t of S.teams)for(const p of std(t.tid))if(p.optPend)p.optPend=false;S.phase='season';S.offers=[];news(`Começa a temporada ${sLbl()}.`)}
 function sim(n){if(S.phase!=='season')return;if(std(S.userTid).length<13){MSG='Seu elenco tem menos de 13 jogadores. Contrate alguém para continuar.';return}
- const stop=n==='deadline'?DEADLINE:n==='end'?NR:S.round+n;while(S.phase==='season'&&S.round<stop)playRound()}
+ const stop=n==='deadline'?DEADLINE:n==='asg'?ASR+1:n==='end'?NR:Math.min(NR,S.round+n);while(S.phase==='season'&&S.round<stop)playRound()}
 
 /* ================= moral, orçamento, rotação, scouting, histórico ================= */
 function migrate(){if(!S.diff)S.diff='normal';if(['preseason','season'].includes(S.phase)&&(!S.goals||S.goals.tid!==S.userTid||S.goals.s!==S.season))genGoals();if(!S.gm)S.gm={name:'Você',rep:50,hist:[]};if(!S.txLog)S.txLog=[];for(const t of S.teams){if(!t.bud)t.bud={tix:1,coach:t.pop>6?4:3,health:3,fac:t.pop>6?4:3,scout:3};if(t.facR==null)t.facR=t.bud.fac;if(!t.tac)t.tac={pace:'normal',three:'normal'};if(!t.histPO)t.histPO=[]}if(!S.rot)S.rot={auto:true,order:[],min:{}};for(const p of S.players)if(p.tid===-2&&p.fz==null){p.fz=gauss(0,1);p.fzo=gauss(0,1)}}
@@ -673,7 +673,7 @@ function liveInner(){const L=LV,T=L.T,H=S.teams[L.h],A_=S.teams[L.a],ot=L.sg>=12
  <p style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0">${L.done?`<button class="btn" data-a="liveEnd">Encerrar e voltar</button>`:`<button class="btn" data-a="liveRun">${L.run?'Pausar':'Continuar'}</button><button class="btn g" data-a="liveTO" ${L.to>0?'':'disabled'}>Pedir tempo (${L.to})</button><button class="btn g" data-a="liveSpd">Velocidade: ${L.spd>500?'normal':L.spd>150?'rápida':'muito rápida'}</button><button class="btn g" data-a="liveSkip">Ir para o fim</button>`}</p>
  ${L.done?'':subsHtml()}<div class="cols" style="gap:12px"><div class="card" style="max-height:340px;overflow:auto"><h3>Lance a lance</h3>${pbp}</div><div class="card"><h3>${abbr(L.a)}</h3>${top(T[1])}<h3 class="sec">${abbr(L.h)}</h3>${top(T[0])}</div></div>`}
 const ICO={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',team:'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6M1 21c0-4 3-7 7-7s7 3 7 7M17 14c3 0 6 2 6 6',market:'M4 8h14l-4-4M20 16H6l4 4',league:'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',club:'M4 21V9l8-5 8 5v12M9 21v-6h6v6M2 21h20'};
-function bnav(){const el=$('#bnav');if(!el)return;if(!S||S.fired){el.innerHTML='';return}const cg=grpOf(TAB)[0];
+function bnav(){const el=$('#bnav');if(!el)return;el.innerHTML='';const dw=$('#drawer');if(dw)dw.classList.remove('on');return;const cg=grpOf(TAB)[0];
  el.innerHTML=GROUPS.map(g=>`<button class="${cg===g[0]?'on':''}" data-a="grp" data-g="${g[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICO[g[0]]}"/></svg><span>${g[1]}${grpBadge(g)?` <b style="color:var(--org)">${grpBadge(g)}</b>`:''}</span></button>`).join('')}
 
 function evCards(){let h='';const c=S.cup;const g=x=>`<div class="ser"><span class="${x.w===x.a?'w':''}">${abbr(x.a)} ${x.sa}</span> × <span class="${x.w===x.b?'w':''}">${x.sb} ${abbr(x.b)}</span></div>`;
@@ -849,18 +849,22 @@ function commit(tid){const rows=[];for(let s=S.season;s<S.season+5;s++){const v=
 function capLine(tid){const v=V(),P=payroll(tid);if(P<v.cap)return `<b class="ok">${M(v.cap-P)}</b> de espaço no teto`;if(P<v.tax)return `${M(v.tax-P)} abaixo da linha do imposto`;if(P<v.ap1)return `Imposto projetado: <b>${M(taxBill(tid))}</b> · ${M(v.ap1-P)} abaixo da 1ª apron`;if(P<v.ap2)return `Imposto projetado: <b>${M(taxBill(tid))}</b> · ${M(v.ap2-P)} abaixo da 2ª apron`;return `Imposto projetado: <b class="bad">${M(taxBill(tid))}</b> · ${M(P-v.ap2)} acima da 2ª apron`}
 function sheetsForMe(){return S.players.filter(p=>p.tid===-1&&p.sheet&&p.rights&&p.rights.tid===S.userTid)}
 
-function header(){const t=me();let main='',more=[];const B=(a,l,n)=>`<button data-a="${a}"${n!=null?` data-n="${n}"`:''}>${l}</button>`;
- if(S.phase==='preseason')main=`<button class="btn" data-a="startSeason">Iniciar temporada</button>`;
- if(S.phase==='season'){if(userGameToday()){main='<button class="btn" data-a="live">Assistir ao jogo</button>';more.push(B('sim','Jogar 1 dia (sem assistir)',1))}else main='<button class="btn" data-a="sim" data-n="1">Jogar 1 dia</button>';more.push(B('sim','Simular 7 dias',7));if(S.round<DEADLINE)more.push(B('sim','Até o prazo de trocas','deadline'));more.push(B('sim','Até o fim da temporada','end'))}
- if(S.phase==='playoffs'){main='<button class="btn" data-a="poStep">Próxima rodada</button>';more.push(B('poAll','Simular os playoffs inteiros'))}
- if(S.phase==='draft'){if(!S.draft.done){main='<button class="btn" data-a="draftUser">Até minha escolha</button>';more.push(B('draftAll','Simular o draft inteiro'))}else main='<button class="btn" data-a="toFA">Abrir free agency</button>'}
- if(S.phase==='fa'){if(S.faDay<30){main='<button class="btn" data-a="faDay">Próximo dia de FA</button>';more.push(B('faEnd','Até o fim da free agency'))}else main='<button class="btn" data-a="toPre">Ir para a pré-temporada</button>'}
- const b=[main,more.length?`<details class="simm"><summary class="btn g">Simular ▾</summary><div class="pop">${more.join('')}</div></details>`:''];
- $('#top').innerHTML=`<div class="brand" data-a="toMenu" role="button" tabindex="0" title="Menu inicial" style="cursor:pointer"><svg class="ball" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ee6a24"/><path d="M1 12h22M12 1v22M4.5 4.5c4 3 4 12 0 15M19.5 4.5c-4 3-4 12 0 15" stroke="#161a21" stroke-width="1.4" fill="none"/></svg><span class="bt">Front Office GM</span></div>
- <div class="tm">${sw(t)}${esc(tname(t))} <span class="num" style="color:#b9bdc6">${t.won}-${t.lost}</span></div><div class="when">${sLbl()} · ${PHL[S.phase]} · ${whenLbl()}</div>${SAVEERR?`<div class="when" style="color:#ffb4a8;width:100%">${SAVEERR}</div>`:''}<div class="acts">${b.join('')}</div>`;
- const cg=grpOf(TAB)[0];
- $('#tabs').innerHTML=GROUPS.map(g=>`<button class="tab ${cg===g[0]?'on':''}" data-a="grp" data-g="${g[0]}">${g[1]}${grpBadge(g)?`<span class="bd">${grpBadge(g)}</span>`:''}</button>`).join('');
+function playOpts(){const o=[],B=(a,l,n)=>o.push(`<button data-a="${a}"${n!=null?` data-n="${n}"`:''}>${l}</button>`);
+ if(S.phase==='preseason')B('startSeason','Até a temporada regular');
+ if(S.phase==='season'){B('sim','Um dia',1);if(userGameToday())B('live','Um dia (ao vivo)');if(S.round+7<NR)B('sim','Uma semana',7);if(S.round+30<NR)B('sim','Um mês',30);if(S.round<DEADLINE)B('sim','Até o prazo de trocas','deadline');if(S.round<=ASR)B('sim','Até o All-Star','asg');B('sim','Até os playoffs','end')}
+ if(S.phase==='playoffs'){B('poStep','Próxima rodada');B('poAll','Até o fim dos playoffs')}
+ if(S.phase==='draft'){if(!S.draft.done){B('draftUser','Até minha escolha');B('draftAll','Até o fim do draft')}else B('toFA','Até a free agency')}
+ if(S.phase==='fa'){if(S.faDay<30){B('faDay','Um dia');B('faEnd','Até o fim da free agency')}else B('toPre','Até a pré-temporada')}
+ return o.join('')}
+const SVGI=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+function header(){const t=me();
+ $('#top').innerHTML=`<button class="hamb" data-a="drawer" aria-label="Menu">${SVGI('M4 6h16M4 12h16M4 18h16')}</button><details class="play"><summary>Jogar <span class="car">▾</span></summary><div class="pop">${playOpts()}</div></details><div class="stt"><div>${sLbl()} · ${PHL[S.phase]}</div><div class="s2">${whenLbl()}</div></div>${SAVEERR?`<div class="s2" style="color:#ffb4a8;width:100%">${SAVEERR}</div>`:''}<button class="usr" data-a="tab" data-t="gm" title="${esc((S.gm&&S.gm.name)||'GM')}" aria-label="Seu GM">${SVGI('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7')}</button>`;
+ $('#tabs').innerHTML='';
  document.documentElement.style.setProperty('--toph',$('#top').offsetHeight+'px');document.documentElement.style.setProperty('--tc',t.col[0])}
+const DSEC=[['LIGA',['stand','stats','league','hist']],['TIME',['roster','rot','cap','own']],['MERCADO',['trade','fa','draft']],['GM',['gm']],['FERRAMENTAS',['rules','save']]];let DCL={};
+const DLB={stand:'Classificação',stats:'Estatísticas',league:'Folhas da liga',hist:'Histórico',roster:'Elenco',rot:'Rotação e química',cap:'Folha salarial',own:'Dono e finanças',trade:'Trocas',fa:'Free agency',draft:'Draft',gm:'Seu GM',rules:'Regras do CBA',save:'Exportar / importar'};
+function drawer(){let d=$('#drawer');if(!d){d=document.createElement('div');d.id='drawer';document.body.appendChild(d)}const bd={trade:S.offers.length,fa:sheetsForMe().length};
+ d.innerHTML=`<div class="dbk" data-a="drawerX"></div><nav class="dpan" aria-label="Seções"><button data-a="toMenu">Trocar carreira</button><button class="${TAB==='home'?'on':''}" data-a="tab" data-t="home">Painel</button>${DSEC.map(([h,ks])=>`<button class="dgr" data-a="dsec" data-g="${h}"><span class="car" style="display:inline-block;transform:rotate(${DCL[h]?-90:0}deg)">▾</span> ${h}</button>${DCL[h]?'':ks.map(k=>`<button class="${TAB===k?'on':''}" data-a="tab" data-t="${k}">${DLB[k]}${bd[k]?` <b class="bd">${bd[k]}</b>`:''}</button>`).join('')}`).join('')}</nav>`;d.classList.add('on')}
 
 function nextStep(){const n=std(S.userTid).length,t=me();switch(S.phase){
  case 'preseason':return `Monte o elenco: <b>${n}</b> contratos padrão (precisa de 13–15) e ${tws(t.tid).length}/3 two-ways. Último momento para extensões de calouro.`;
@@ -870,13 +874,28 @@ function nextStep(){const n=std(S.userTid).length,t=me();switch(S.phase){
  case 'fa':{const h=S.players.filter(p=>p.tid===-1&&p.rights&&p.rights.tid===S.userTid),sh=sheetsForMe();return `Dia ${S.faDay}/30. ${sh.length?`<b class="bad">${sh.length} offer sheet(s) para igualar!</b> `:''}Você tem ${h.length} cap hold(s) somando ${M(sum(h.map(holdAmt)))}.${S.players.some(p=>p.optPend&&p.tid===S.userTid)?' Há opções de time pendentes no Elenco.':''}`}}}
 function moodBars(t){const o=ownerParts(t),tot=ownerTotal(t),bar=(l,x)=>`<div><span>${l}</span><div class="bar"><i></i><div style="left:${x<0?50+x*50:50}%;width:${Math.abs(x)*50}%;background:${x<0?'var(--bad)':'var(--ok)'}"></div></div><span class="num" style="text-align:right">${x>=0?'+':''}${x.toFixed(2)}</span></div>`;
  return `<div class="mood">${bar('Vitórias',o.w)}${bar('Playoffs',o.p)}${bar('Finanças',o.m)}${bar('Objetivos',o.g)}</div><p style="margin:.7em 0 0">Total: <b class="${tot<-0.5?'bad':tot>0.5?'ok':''}">${tot>=0?'+':''}${tot.toFixed(2)}</b> ${t.own.length?'':'<span class="lbl">(primeira avaliação no fim da temporada)</span>'}${t.tid===S.userTid&&S.season-S.tenure<2?' <span class="lbl">· período de carência: o dono só demite a partir da 3ª temporada</span>':''}</p><p class="lbl" style="margin:.3em 0 0">Abaixo de −1 depois de 3 temporadas, você é demitido.</p>`}
-function vHome(){const t=me(),P=payroll(t.tid),c=seeds(t.conf),pos=c.indexOf(t.tid)+1,f=t.fin;
- return `<section class="hero">${jumbo(t)}${msgB()}<div class="grid" style="margin-top:0">${inboxCard()}${goalsCard()}</div>
- <div class="card capcard">${capTiles(t.tid)}${ladder(t.tid)}</div></section>
- ${(S.jobs||[]).length?`<div class="card" style="margin-top:16px;border-color:var(--org)"><h3>Propostas de emprego</h3><p class="sub">Sua reputação (${Math.round(S.gm.rep)}) chamou atenção. Aceitar encerra seu trabalho no ${me().ab}.</p><div class="teamgrid" style="margin-top:10px">${S.jobs.map(id=>{const t=S.teams[id];return `<button class="tcard" data-a="hire" data-id="${id}">${badge(t,36)}<span><b>${esc(tname(t))}</b><br><small class="lbl">${t.won}-${t.lost} · ${M(payroll(id))}</small></span></button>`}).join('')}</div><p><button class="btn g s" data-a="jobNo">Recusar todas</button></p></div>`:''}<section class="grid"><div class="card"><h3>Próximo passo</h3><p style="margin:0">${nextStep()}</p></div>${S.boxes.length?`<div class="card"><h3>Últimos jogos</h3><table><tbody>${S.boxes.slice(0,6).map((g,i)=>{const home=g.h===S.userTid,op=home?g.a:g.h,ms=home?g.hs:g.as,os=home?g.as:g.hs;return `<tr><td>${home?'vs':'@'} ${abbr(op)}</td><td class="n ${ms>os?'ok':'bad'}">${ms>os?'V':'D'} ${ms}-${os}${g.ot?' (OT)':''}</td><td class="n"><button class="lnk" data-a="box" data-i="${i}">box score</button></td></tr>`}).join('')}</tbody></table></div>`:''}
- <div class="card"><h3>Dono</h3>${moodBars(t)}<div class="tiles" style="margin-top:14px">${[['Receita',M(revOf(f)),''],['Despesas',M(expOf(f)),''],['Resultado',M(profit(f)),profit(f)<0?'bad':'ok'],['Caixa',M(t.cash),'']].map(([l,x,c])=>`<div class="tile"><span class="lbl">${l}</span><b class="num ${c}">${x}</b></div>`).join('')}</div></div>
- <div class="card"><h3>${t.conf==='E'?'Leste':'Oeste'}</h3><table><thead><tr><th>#</th><th>Time</th><th class="n">V-D</th><th class="n hide-s">Folha</th></tr></thead><tbody>${c.map((id,i)=>{const x=S.teams[id];return `<tr class="${id===S.userTid?'me':''}"><td class="num">${i+1}</td><td>${sw(x,12)} ${x.ab}</td><td class="n">${x.won}-${x.lost}</td><td class="n hide-s"><span class="chip" style="--zc:${ZC[zone(payroll(id))]}">${M(payroll(id))}</span></td></tr>`}).join('')}</tbody></table></div>
- <div class="card"><h3>Notícias da liga</h3><ul class="news" style="padding-left:1em;margin:0">${S.news.slice(0,16).map(n=>`<li>${esc(n.m)} <small>${esc(n.w)}</small></li>`).join('')}</ul></div></section>`}
+function shortN(n){const p=String(n).split(' ');return p.length>1?p[0][0]+'. '+p.slice(1).join(' '):n}
+function vHome(){const t=me(),c=seeds(t.conf),pos=c.indexOf(t.tid)+1,f=t.fin,ar=advRows(),mine=ar.filter(r=>r.p.tid===t.tid);
+ const L=(rows,k,lab,lg)=>{const r=rows.slice().sort((a,b)=>b[k]-a[k])[0];return r?`<div class="dl"><button class="lnk" data-a="player" data-id="${r.p.id}">${esc(shortN(r.p.name))}</button>${lg?` <span class="mut">${abbr(r.p.tid)}</span>`:''} <span class="num">${r[k].toFixed(1)} ${lab}</span></div>`:`<div class="dl mut">—</div>`};
+ const tg=x=>Math.max(1,x.won+x.lost),ts={};S.teams.forEach(x=>{const rs=ar.filter(r=>r.p.tid===x.tid),g=tg(x);ts[x.tid]={pts:x.pf/g,pa:x.pa/g,reb:sum(rs.map(r=>r.reb*r.g))/g,ast:sum(rs.map(r=>r.ast*r.g))/g}});
+ const rk=(k,low)=>{const o=S.teams.map(x=>x.tid).sort((a,b)=>low?ts[a][k]-ts[b][k]:ts[b][k]-ts[a][k]);return o.indexOf(t.tid)+1};
+ const TS=(l,k,low)=>`<div class="dl">${l}: <span class="num">${ts[t.tid][k].toFixed(1)}</span> <span class="mut">(${rk(k,low)}º)</span></div>`;
+ const lgPool=ar.filter(r=>r.g>=Math.max(1,Math.round(tg(t)*0.3)));
+ const LU=lineup(t.tid),st=pick5(LU,true).map(i=>LU.ps[i]);
+ const d=decisions();const gh=(f.hg||0);
+ const lk=(l,k)=>`<button class="lnk more" data-a="tab" data-t="${k}">» ${l}</button>`;
+ return `${msgB()}<h1 class="dtitle">Painel do ${esc(tname(t))}</h1>
+ <div class="drec"><div class="num big">${t.won}-${t.lost}</div><div class="conf">${pos}º no ${t.conf==='E'?'Leste':'Oeste'}</div></div>
+ <div class="dgrid"><div><h2 class="dh">Líderes do time</h2>${L(mine,'pts','pts')}${L(mine,'reb','reb')}${L(mine,'ast','ast')}${lk('Elenco completo','roster')}
+  <h2 class="dh">Líderes da liga</h2>${L(lgPool,'pts','pts',1)}${L(lgPool,'reb','reb',1)}${L(lgPool,'ast','ast',1)}${lk('Estatísticas','stats')}
+  <h2 class="dh">Caixa de entrada</h2>${d.length?d.slice(0,4).map(x=>`<div class="box" style="margin:6px 0"><b>${esc(x.title)}</b><div class="lbl" style="margin:.2em 0 .5em">${esc(x.desc)}</div><div class="btns">${x.btns}</div></div>`).join('')+(d.length>4?`<div class="mut">+${d.length-4} outras</div>`:''):'<div class="dl">Nenhuma mensagem!</div>'}</div>
+ <div><h2 class="dh">Estatísticas do time</h2>${TS('Pontos','pts')}${TS('Sofridos','pa',1)}${TS('Rebotes','reb')}${TS('Assistências','ast')}${lk('Classificação','stand')}
+  <h2 class="dh">Finanças</h2><div class="dl">Público médio: <span class="num">${gh?Math.round(f.att/gh).toLocaleString('pt-BR'):0}</span></div><div class="dl">Receita: <span class="num">${M(revOf(f))}</span></div><div class="dl">Lucro: <span class="num ${profit(f)<0?'bad':''}">${M(profit(f))}</span></div><div class="dl">Caixa acumulado: <span class="num">${M(t.cash)}</span></div><div class="dl">Folha: <span class="num">${M(payroll(t.tid))}</span></div><div class="dl">Teto salarial: <span class="num">${M(V().cap)}</span></div><div class="dl">Situação: <span class="chip" style="--zc:${ZC[zone(payroll(t.tid))]}">${ZN[zone(payroll(t.tid))]}</span></div>${lk('Folha salarial','cap')}${lk('Dono e finanças','own')}</div></div>
+ ${(S.jobs||[]).length?`<div class="card" style="margin-top:16px;border-color:var(--org)"><h3>Propostas de emprego</h3><p class="sub">Sua reputação (${Math.round(S.gm.rep)}) chamou atenção. Aceitar encerra seu trabalho no ${me().ab}.</p><div class="teamgrid" style="margin-top:10px">${S.jobs.map(id=>{const x=S.teams[id];return `<button class="tcard" data-a="hire" data-id="${id}">${badge(x,36)}<span><b>${esc(tname(x))}</b><br><small class="lbl">${x.won}-${x.lost} · ${M(payroll(id))}</small></span></button>`}).join('')}</div><p><button class="btn g s" data-a="jobNo">Recusar todas</button></p></div>`:''}
+ <h2 class="dh">Quinteto titular</h2><div class="scroll"><table><thead><tr><th>Nome</th><th>Pos</th><th class="n">Idade</th><th class="n">Ovr</th><th class="n">Pot</th><th class="n">Contrato</th></tr></thead><tbody>${st.map(p=>`<tr><td><button class="lnk" data-a="player" data-id="${p.id}">${esc(shortN(p.name))}</button></td><td>${p.pos}</td><td class="n">${p.age}</td><td class="n">${p.ovr}</td><td class="n">${p.pot}</td><td class="n">${p.contract?M(sal(p))+' até '+sLbl(cexp(p.contract)).slice(-2):'—'}</td></tr>`).join('')}</tbody></table></div>${lk('Elenco completo','roster')}
+ ${S.boxes.length?`<h2 class="dh">Últimos jogos</h2><div class="scroll"><table><tbody>${S.boxes.slice(0,5).map((g,i)=>{const home=g.h===S.userTid,op=home?g.a:g.h,ms=home?g.hs:g.as,os=home?g.as:g.hs;return `<tr><td>${home?'vs':'@'} ${abbr(op)}</td><td class="n ${ms>os?'ok':'bad'}">${ms>os?'V':'D'} ${ms}-${os}${g.ot?' (OT)':''}</td><td class="n"><button class="lnk" data-a="box" data-i="${i}">box score</button></td></tr>`}).join('')}</tbody></table></div>`:''}
+ <h2 class="dh">Objetivos e teto</h2><div class="grid" style="margin-top:8px">${goalsCard()}<div class="card capcard">${capTiles(t.tid)}${ladder(t.tid)}</div></div>
+ <h2 class="dh">Manchetes da liga</h2>${S.news.slice(0,5).map(n=>`<div class="hl"><div class="hlh">${esc(n.w)}</div><div class="hlb">${esc(n.m)}</div></div>`).join('')}<button class="lnk more" data-a="tab" data-t="league">» Mais notícias</button>`}
 
 function pRow(p,acts){const s=p.st,g=s.gp||1,c=p.contract,opt=c&&c.opts&&c.opts.length?' · '+c.opts.map(o=>`${o.t==='T'?'TO':'PO'} ${sLbl(o.s)}`).join(', '):'';
  return `<tr><td><span style="display:flex;gap:8px;align-items:center">${face(p,30)}<span><button class="lnk" data-a="player" data-id="${p.id}">${esc(p.name)}</button>${p.tw?` <span class="chip" style="--zc:${(p.twg||0)>=50?'var(--bad)':'#888'}">two-way ${p.twg||0}/50</span>`:''}${p.inact?' <span class="chip" style="--zc:var(--mut)">inativo</span>':''}${p.inj?` <span class="bad" title="${esc(p.inj.t)}">✚${p.inj.g}</span>`:''}<span class="only-s lbl">${p.pos} · ${p.age}a · ${M(hit(p),2)}${c?' até '+sLbl(cexp(c)):''}</span></span></span></td><td class="hide-s">${p.pos}</td><td class="n hide-s">${p.age}</td><td class="n">${ovB(p.ovr)}</td><td class="n">${p.pot}</td><td class="n hide-s">${M(hit(p),2)}</td><td class="n hide-s">${c?sLbl(cexp(c)):''}${opt}</td><td class="hide-s">${p.bird>=3?'Full':p.bird===2?'Early':'Non'} (${p.bird})</td><td class="n hide-s">${s.gp?(s.pts/g).toFixed(1)+' / '+((s.orb+s.drb)/g).toFixed(1)+' / '+(s.ast/g).toFixed(1):'—'}</td><td class="act">${acts||''}</td></tr>`}
@@ -1050,6 +1069,7 @@ const A={
  mNew:()=>{MENU='new';DELC=null},mHome:()=>{MENU='home'},mPick:()=>{const el=$('#nc-name');if(el)NEWC.name=el.value;MENU='pick';try{window.scrollTo(0,0)}catch(e){}},
  carLoad:d=>{dbGet(d.id).then(o=>{if(!o){MSG='Não encontrei essa carreira no navegador.';render();return}S=o;S.cid=d.id;TAB='home';TRADE=null;for(const k in LASTSUB)delete LASTSUB[k];render();try{window.scrollTo(0,0)}catch(e){}});return 'keep'},
  carDelAsk:d=>{DELC=d.id},carDelNo:()=>{DELC=null},carDel:d=>{dbDel(d.id);writeIdx(listCars().filter(x=>x.id!==d.id));DELC=null;MSG='Carreira apagada.'},
+ drawer:()=>{drawer();return 'keep'},dsec:d=>{DCL[d.g]=!DCL[d.g];drawer();return 'keep'},drawerX:()=>{$('#drawer').classList.remove('on');return 'keep'},
  toMenu:()=>{closeM();saveNow().then(()=>{S=null;MENU='home';TRADE=null;render();try{window.scrollTo(0,0)}catch(e){}});return 'keep'},
  newGame:()=>A.toMenu(),
  hire:d=>{const wasF=S.fired;S.jobs=[];S.userTid=+d.id;S.tenure=wasF?S.season+1:S.season;S.fired=false;S.rot={auto:true,order:[],min:{}};S.offers=[];TRADE=null;TAB='home';closeM();news(`Novo GM contratado por ${me().ab}.`)},
@@ -1093,5 +1113,37 @@ window.FO={go:k=>{TAB=k;render()},get S(){return S},fromData,fictional,startSeas
 (async()=>{await migrateOld();S=null;render();await loadData();render()})();
 }
 </script>
+<style>
+.top{padding:0;gap:0;flex-wrap:nowrap;align-items:stretch;border-bottom:1px solid #2c313a;background:#2a2f37}
+.hamb,.usr{background:none;border:0;color:#e9e9e9;padding:0 14px;cursor:pointer;min-height:52px}
+.hamb{margin:6px 8px;border:1px solid #4a505a;border-radius:6px;min-height:40px;padding:0 12px}
+.usr{margin-left:auto}
+.play{position:relative}
+.play>summary{list-style:none;background:#1f7a36;color:#fff;font:600 18px/1 Barlow,sans-serif;padding:0 18px;height:100%;min-height:52px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.play>summary::-webkit-details-marker{display:none}
+.play[open]>summary{background:#186a2d}
+.play .pop{position:absolute;left:0;top:100%;min-width:250px;background:#22262d;border:1px solid #3a404a;z-index:40;padding:4px 0;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.play .pop button{display:block;width:100%;text-align:left;background:none;border:0;color:#eee;padding:13px 20px;font-size:16px;cursor:pointer}
+.play .pop button:hover{background:#2f3540}
+.stt{padding:6px 14px;color:#b9bdc6;font-size:14px;line-height:1.3;display:flex;flex-direction:column;justify-content:center}
+.stt .s2{color:#8d939c}
+#tabs{display:none}
+#drawer{position:fixed;inset:0;z-index:60;display:none}#drawer.on{display:block}
+.dbk{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.dpan{position:absolute;left:0;top:0;bottom:0;width:min(300px,82vw);background:#2f343c;overflow-y:auto;padding:4px 0 30px;box-shadow:4px 0 20px rgba(0,0,0,.4)}
+.dpan button{display:block;width:100%;text-align:left;background:none;border:0;color:#eceae4;font-size:17px;padding:10px 18px;cursor:pointer}
+.dpan button:hover{background:#3a4049}
+.dpan button.on{color:var(--org);background:#3d434c;font-weight:600}
+.dpan .dgr{color:#9aa0a9;font-size:14px;font-weight:600;letter-spacing:.04em;margin-top:12px}
+.dpan .bd{display:inline-block;min-width:18px;border-radius:9px;background:var(--org);color:#fff;font-size:12px;padding:0 5px}
+.dtitle{font-size:clamp(26px,5vw,34px);padding-bottom:10px;border-bottom:1px solid var(--line)}
+.drec{text-align:center;margin:18px 0 8px}.drec .big{font:600 clamp(64px,16vw,96px)/1 "Barlow Condensed",sans-serif}.drec .conf{font-size:clamp(22px,5vw,30px)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.dh{font-size:clamp(22px,4.6vw,28px);margin:22px 0 8px}
+.dl{margin:3px 0}.mut{color:var(--mut)}
+.lnk.more{display:block;margin:4px 0;color:var(--org);text-decoration:none}.dgrid .lnk,.dl .lnk{text-decoration:none;color:var(--org)}
+.hl{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0}.hlh{background:color-mix(in srgb,var(--tc,#164) 30%,var(--card));padding:6px 12px;font-size:13px;color:var(--mut)}.hlb{padding:8px 12px;background:var(--card)}
+@media (max-width:420px){.dgrid{gap:0 14px;font-size:14px}.play>summary{padding:0 14px}}
+</style>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});</script></body>
 </html>
