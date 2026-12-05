@@ -876,7 +876,7 @@ function nextStep(){const n=std(S.userTid).length,t=me();switch(S.phase){
 function moodBars(t){const o=ownerParts(t),tot=ownerTotal(t),bar=(l,x)=>`<div><span>${l}</span><div class="bar"><i></i><div style="left:${x<0?50+x*50:50}%;width:${Math.abs(x)*50}%;background:${x<0?'var(--bad)':'var(--ok)'}"></div></div><span class="num" style="text-align:right">${x>=0?'+':''}${x.toFixed(2)}</span></div>`;
  return `<div class="mood">${bar('Vitórias',o.w)}${bar('Playoffs',o.p)}${bar('Finanças',o.m)}${bar('Objetivos',o.g)}</div><p style="margin:.7em 0 0">Total: <b class="${tot<-0.5?'bad':tot>0.5?'ok':''}">${tot>=0?'+':''}${tot.toFixed(2)}</b> ${t.own.length?'':'<span class="lbl">(primeira avaliação no fim da temporada)</span>'}${t.tid===S.userTid&&S.season-S.tenure<2?' <span class="lbl">· período de carência: o dono só demite a partir da 3ª temporada</span>':''}</p><p class="lbl" style="margin:.3em 0 0">Abaixo de −1 depois de 3 temporadas, você é demitido.</p>`}
 let GI=0;
-function strip(){if(!S.boxes.length)return '';const u=S.userTid;return `<div class="strip">${S.boxes.slice(0,20).map((g,i)=>{const win=(g.h===u?g.hs>g.as:g.as>g.hs);const row=(tid,p)=>`<div class="sr ${tid===u?(win?'w':'l'):''}">${badge(S.teams[tid],22)}<span>${abbr(tid)}</span><b class="num">${p}</b></div>`;return `<button class="sg ${TAB==='game'&&GI===i?'on':''}" data-a="box" data-i="${i}">${row(g.a,g.as)}${row(g.h,g.hs)}</button>`}).join('')}</div>`}
+function strip(){if(!S.boxes.length)return '';const u=S.userTid;return `<div class="strip">${S.boxes.slice(0,20).map((g,i)=>{const win=(g.h===u?g.hs>g.as:g.as>g.hs);const row=(tid,p)=>`<div class="sr ${tid===u?(win?'w':'l'):''}">${badge(S.teams[tid],18)}<span>${abbr(tid)}</span><b class="num">${p}</b></div>`;return `<button class="sg ${TAB==='game'&&GI===i?'on':''}" data-a="box" data-i="${i}">${row(g.a,g.as)}${row(g.h,g.hs)}</button>`}).join('')}</div>`}
 function vGame(){const n=S.boxes.length;if(!n)return '<h1 class="dtitle">Jogos</h1><p class="sub">Nenhum jogo disputado ainda.</p>';GI=clamp(GI,0,n-1);const g=S.boxes[GI],u=S.userTid;
  const tot=L=>{const z=Array(20).fill(0);for(const x of L)for(const k of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,18])z[k]+=x[k]||0;return z};const TA=tot(g.L[1]),TH=tot(g.L[0]);
  const ff=(t,o)=>[t[4]?(t[3]+0.5*t[5])/t[4]*100:0,(t[4]+0.44*t[8]+t[13])?t[13]/(t[4]+0.44*t[8]+t[13])*100:0,(t[18]+(o[9]-o[18]))?t[18]/(t[18]+(o[9]-o[18]))*100:0,t[4]?t[7]/t[4]:0];
@@ -910,7 +910,7 @@ function vHome(){const t=me(),c=seeds(t.conf),pos=c.indexOf(t.tid)+1,f=t.fin,ar=
   <h2 class="dh">Líderes da liga</h2>${L(lgPool,'pts','pts',1)}${L(lgPool,'reb','reb',1)}${L(lgPool,'ast','ast',1)}${lk('Estatísticas','stats')}
   <h2 class="dh">Caixa de entrada</h2>${d.length?d.slice(0,4).map(x=>`<div class="box" style="margin:6px 0"><b>${esc(x.title)}</b><div class="lbl" style="margin:.2em 0 .5em">${esc(x.desc)}</div><div class="btns">${x.btns}</div></div>`).join('')+(d.length>4?`<div class="mut">+${d.length-4} outras</div>`:''):'<div class="dl">Nenhuma mensagem!</div>'}</div>
  <div><h2 class="dh">Estatísticas do time</h2>${TS('Pontos','pts')}${TS('Sofridos','pa',1)}${TS('Rebotes','reb')}${TS('Assistências','ast')}${lk('Classificação','stand')}
-  <h2 class="dh">Finanças</h2><div class="dl">Público médio: <span class="num">${gh?Math.round(f.att/gh).toLocaleString('pt-BR'):0}</span></div><div class="dl">Receita: <span class="num">${M(revOf(f))}</span></div><div class="dl">Lucro: <span class="num ${profit(f)<0?'bad':''}">${M(profit(f))}</span></div><div class="dl">Caixa acumulado: <span class="num">${M(t.cash)}</span></div><div class="dl">Folha: <span class="num">${M(payroll(t.tid))}</span></div><div class="dl">Teto salarial: <span class="num">${M(V().cap)}</span></div><div class="dl">Situação: <span class="chip" style="--zc:${ZC[zone(payroll(t.tid))]}">${ZN[zone(payroll(t.tid))]}</span></div>${lk('Folha salarial','cap')}${lk('Dono e finanças','own')}</div></div>
+  <h2 class="dh">Finanças</h2><div class="dl">Público médio: <span class="num">${gh?Math.round(f.att/gh).toLocaleString('pt-BR'):0}</span></div><div class="dl">Receita: <span class="num">${M(revOf(f))}</span></div><div class="dl">Lucro: <span class="num ${profit(f)<0?'bad':''}">${M(profit(f))}</span></div>${t.cash?`<div class="dl">Caixa acumulado: <span class="num">${M(t.cash)}</span></div>`:''}<div class="dl">Folha: <span class="num">${M(payroll(t.tid))}</span></div><div class="dl">Teto salarial: <span class="num">${M(V().cap)}</span></div><div class="dl">Situação: <span class="chip" style="--zc:${ZC[zone(payroll(t.tid))]}">${ZN[zone(payroll(t.tid))]}</span></div>${lk('Folha salarial','cap')}${lk('Dono e finanças','own')}</div></div>
  ${(S.jobs||[]).length?`<div class="card" style="margin-top:16px;border-color:var(--org)"><h3>Propostas de emprego</h3><p class="sub">Sua reputação (${Math.round(S.gm.rep)}) chamou atenção. Aceitar encerra seu trabalho no ${me().ab}.</p><div class="teamgrid" style="margin-top:10px">${S.jobs.map(id=>{const x=S.teams[id];return `<button class="tcard" data-a="hire" data-id="${id}">${badge(x,36)}<span><b>${esc(tname(x))}</b><br><small class="lbl">${x.won}-${x.lost} · ${M(payroll(id))}</small></span></button>`}).join('')}</div><p><button class="btn g s" data-a="jobNo">Recusar todas</button></p></div>`:''}
  <h2 class="dh">Quinteto titular</h2><div class="scroll"><table><thead><tr><th>Nome</th><th>Pos</th><th class="n">Idade</th><th class="n">Ovr</th><th class="n">Pot</th><th class="n">Contrato</th></tr></thead><tbody>${st.map(p=>`<tr><td><button class="lnk" data-a="player" data-id="${p.id}">${esc(shortN(p.name))}</button></td><td>${p.pos}</td><td class="n">${p.age}</td><td class="n">${p.ovr}</td><td class="n">${p.pot}</td><td class="n">${p.contract?M(sal(p))+' até '+sLbl(cexp(p.contract)).slice(-2):'—'}</td></tr>`).join('')}</tbody></table></div>${lk('Elenco completo','roster')}
  ${S.boxes.length?`<h2 class="dh">Últimos jogos</h2><div class="scroll"><table><tbody>${S.boxes.slice(0,5).map((g,i)=>{const home=g.h===S.userTid,op=home?g.a:g.h,ms=home?g.hs:g.as,os=home?g.as:g.hs;return `<tr><td>${home?'vs':'@'} ${abbr(op)}</td><td class="n ${ms>os?'ok':'bad'}">${ms>os?'V':'D'} ${ms}-${os}${g.ot?' (OT)':''}</td><td class="n"><button class="lnk" data-a="box" data-i="${i}">box score</button></td></tr>`}).join('')}</tbody></table></div>`:''}
@@ -1179,6 +1179,26 @@ window.FO={go:k=>{TAB=k;render()},get S(){return S},fromData,fictional,startSeas
 .bx tr.stl td{border-bottom:2px solid var(--ink)}
 .bx tfoot td{border-top:2px solid var(--line)}
 .bx td:first-child,.bx th:first-child{white-space:nowrap;position:sticky;left:0;background:var(--bg);z-index:1}.bx .lnk{color:var(--org);text-decoration:none}.bx td,.bx th{padding:7px 8px}
+</style>
+<style>
+/* ajustes de layout v15 */
+.top{min-height:50px}
+.hamb{margin:5px 6px;min-height:40px;width:44px;padding:0;display:grid;place-items:center}
+.play>summary{font-size:17px;min-height:50px;padding:0 14px}
+.stt{flex:1;min-width:0;padding:4px 10px;font-size:13px;line-height:1.25}
+.stt>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.usr{padding:0 10px;min-height:50px}
+.strip{margin:-6px 0 10px;gap:6px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.sg{width:118px;border-radius:3px}
+.sr{padding:3px 6px;gap:5px;font-size:14px}
+.dtitle{font-size:clamp(22px,6vw,30px);line-height:1.15;padding-bottom:8px}
+.drec{margin:12px 0 4px}.drec .big{font-size:clamp(56px,15vw,84px)}.drec .conf{font-size:clamp(18px,4.6vw,24px)}
+.dh{font-size:clamp(18px,4.8vw,24px);margin:18px 0 6px;line-height:1.15}
+.dgrid{font-size:15px;gap:0 18px}.dgrid>div{min-width:0}
+.dl{margin:2px 0;line-height:1.4;overflow-wrap:anywhere}
+.lnk.more{margin:4px 0 0;font-size:15px}
+.dgrid .box{padding:10px}.dgrid .box .btns{gap:6px}.dgrid .box .btns .btn{min-height:34px;padding:5px 12px;font-size:14px;width:auto}.lnk.more{font-size:inherit}
+@media (max-width:420px){.dgrid{font-size:14px;gap:0 12px}.play>summary{font-size:16px;padding:0 12px}.sg{width:108px}}
 </style>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});</script></body>
 </html>
