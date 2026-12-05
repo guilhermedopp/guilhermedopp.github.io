@@ -425,7 +425,8 @@ function buildDeal(buyer,seller,tgt,opt={}){const B=S.teams[buyer],Se=S.teams[se
 function aiTrades(){if(!tradeOpen())return;RK=null;const ai=S.teams.filter(t=>t.tid!==S.userTid),tn=now();
  if(R()<0.5)for(let a=0;a<4;a++){const C=choice(ai.filter(t=>t.strategy==='contend')),Rb=choice(ai.filter(t=>t.strategy==='rebuild'));if(!C||!Rb)break;const c=std(Rb.tid).filter(p=>p.age>=28&&p.ovr>=54&&!(p.ntUntil&&tn<p.ntUntil));if(!c.length)continue;const T=buildDeal(C.tid,Rb.tid,[choice(c).id]);if(T){applyTrade(T,tradeCheck(T));break}}
  S.offers=S.offers.filter(o=>o.exp>S.tick);
- if(S.offers.length<2&&R()<0.15)for(let a=0;a<3;a++){const A=choice(ai),c=std(S.userTid).filter(p=>!(p.ntUntil&&tn<p.ntUntil)&&hit(p)>0).sort((x,y)=>tv(y,A)-tv(x,A)).slice(0,8);if(!c.length)break;const x=choice(c),T=buildDeal(A.tid,S.userTid,[x.id]);if(T){S.offers.push({id:S.nid++,T,exp:S.tick+6});news(`${A.ab} fez uma proposta de troca por ${x.name}. Veja na aba Trocas.`);break}}}
+ if(S.offers.length<3&&R()<0.3)genOffers(1,8)}
+function genOffers(want,tries){const ai=S.teams.filter(t=>t.tid!==S.userTid),tn=now();let got=0;for(let a=0;a<tries&&got<want;a++){const A=choice(ai),c=std(S.userTid).filter(p=>!(p.ntUntil&&tn<p.ntUntil)&&hit(p)>0&&!S.offers.some(o=>(o.T.sides[1].p||[]).includes(p.id))).sort((x,y)=>tv(y,A)-tv(x,A)).slice(0,8);if(!c.length)break;const x=choice(c),T=buildDeal(A.tid,S.userTid,[x.id]);if(T){S.offers.push({id:S.nid++,T,exp:S.tick+6});news(`${A.ab} fez uma proposta de troca por ${x.name}. Veja em Mercado → Propostas de troca.`);got++}}return got}
 /* ================= simulação posse a posse ================= */
 const MW=[34,33,32,31,29,22,19,15,12,9,4,0];
 function comp(p){const r=p.r,sh=(r.ins+r.dnk)/2;return {use:Math.pow(Math.max(10,sh*0.22+r.fg*0.18+r.tp*0.25+r.oiq*0.25+r.drb*0.1)/50,1.9),hand:r.drb*0.5+r.pss*0.2+r.oiq*0.3,pas:r.pss*0.6+r.oiq*0.3+r.drb*0.1,rb:r.reb*0.45+r.hgt*0.35+r.jmp*0.1+r.stre*0.1,pd:r.diq*0.5+r.spd*0.3+r.stre*0.1+r.hgt*0.1,rim:r.hgt*0.45+r.jmp*0.2+r.diq*0.35,stl:r.diq*0.5+r.spd*0.5,
@@ -816,12 +817,12 @@ async function migrateOld(){try{const x=localStorage.getItem('fo-gm-v2');if(!x)r
 window.addEventListener('pagehide',()=>{if(SVT)saveNow()});
 
 /* ================= visual ================= */
-const GROUPS=[['home','Início',['home']],['team','Elenco',['roster','rot','game']],['market','Mercado',['trade','fa','draft']],['league','Liga',['stand','stats','league','hist']],['club','Clube',['cap','own','gm','rules','save']]];
-const TL={home:'Visão geral',roster:'Jogadores',rot:'Rotação e química',trade:'Trocas',fa:'Free agency',draft:'Draft',stand:'Classificação',stats:'Estatísticas',league:'Folhas da liga',hist:'Histórico',cap:'Folha salarial',own:'Dono e finanças',gm:'Seu GM',rules:'Regras do CBA',save:'Jogo e save',game:'Jogos'};
+const GROUPS=[['home','Início',['home']],['team','Elenco',['roster','rot','game']],['market','Mercado',['offers','trade','fa','draft']],['league','Liga',['stand','stats','league','hist']],['club','Clube',['cap','own','gm','rules','save']]];
+const TL={home:'Visão geral',roster:'Jogadores',rot:'Rotação e química',trade:'Trocas',fa:'Free agency',draft:'Draft',stand:'Classificação',stats:'Estatísticas',league:'Folhas da liga',hist:'Histórico',cap:'Folha salarial',own:'Dono e finanças',gm:'Seu GM',rules:'Regras do CBA',save:'Jogo e save',game:'Jogos',offers:'Propostas'};
 const tabs=Object.entries(TL);const LASTSUB={};
 const grpOf=k=>GROUPS.find(g=>g[2].includes(k))||GROUPS[0];
 const grpBadge=g=>g[0]==='market'?(S.offers.length+sheetsForMe().length):g[0]==='home'?decisions().length:0;
-function subnav(){const g=grpOf(TAB);if(g[2].length<2)return '';const bd={trade:S.offers.length,fa:sheetsForMe().length};return `<nav class="subnav" aria-label="${g[1]}">${g[2].map(k=>`<button class="${TAB===k?'on':''}" data-a="tab" data-t="${k}">${TL[k]}${bd[k]?` <b style="color:var(--org)">${bd[k]}</b>`:''}</button>`).join('')}</nav>`}
+function subnav(){const g=grpOf(TAB);if(g[2].length<2)return '';const bd={offers:S.offers.length,fa:sheetsForMe().length};return `<nav class="subnav" aria-label="${g[1]}">${g[2].map(k=>`<button class="${TAB===k?'on':''}" data-a="tab" data-t="${k}">${TL[k]}${bd[k]?` <b style="color:var(--org)">${bd[k]}</b>`:''}</button>`).join('')}</nav>`}
 const sw=(t,sz=18)=>badge(t,Math.round(sz*1.25));
 const msgB=()=>MSG?`<p class="msg">${MSG}</p>`:'';
 function hsh(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
@@ -862,9 +863,9 @@ function header(){const t=me();
  $('#top').innerHTML=`<button class="hamb" data-a="drawer" aria-label="Menu">${SVGI('M4 6h16M4 12h16M4 18h16')}</button><details class="play"><summary>Jogar <span class="car">▾</span></summary><div class="pop">${playOpts()}</div></details><div class="stt"><div>${sLbl()} · ${PHL[S.phase]}</div><div class="s2">${whenLbl()}</div></div>${SAVEERR?`<div class="s2" style="color:#ffb4a8;width:100%">${SAVEERR}</div>`:''}<button class="usr" data-a="tab" data-t="gm" title="${esc((S.gm&&S.gm.name)||'GM')}" aria-label="Seu GM">${SVGI('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7')}</button>`;
  $('#tabs').innerHTML='';
  document.documentElement.style.setProperty('--toph',$('#top').offsetHeight+'px');document.documentElement.style.setProperty('--tc',t.col[0])}
-const DSEC=[['LIGA',['stand','stats','league','hist']],['TIME',['roster','game','rot','cap','own']],['MERCADO',['trade','fa','draft']],['GM',['gm']],['FERRAMENTAS',['rules','save']]];let DCL={};
-const DLB={stand:'Classificação',stats:'Estatísticas',league:'Folhas da liga',hist:'Histórico',roster:'Elenco',game:'Jogos e box scores',rot:'Rotação e química',cap:'Folha salarial',own:'Dono e finanças',trade:'Trocas',fa:'Free agency',draft:'Draft',gm:'Seu GM',rules:'Regras do CBA',save:'Exportar / importar'};
-function drawer(){let d=$('#drawer');if(!d){d=document.createElement('div');d.id='drawer';document.body.appendChild(d)}const bd={trade:S.offers.length,fa:sheetsForMe().length};
+const DSEC=[['LIGA',['stand','stats','league','hist']],['TIME',['roster','game','rot','cap','own']],['MERCADO',['offers','trade','fa','draft']],['GM',['gm']],['FERRAMENTAS',['rules','save']]];let DCL={};
+const DLB={stand:'Classificação',stats:'Estatísticas',league:'Folhas da liga',hist:'Histórico',roster:'Elenco',game:'Jogos e box scores',rot:'Rotação e química',cap:'Folha salarial',own:'Dono e finanças',offers:'Propostas de troca',trade:'Montar troca',fa:'Free agency',draft:'Draft',gm:'Seu GM',rules:'Regras do CBA',save:'Exportar / importar'};
+function drawer(){let d=$('#drawer');if(!d){d=document.createElement('div');d.id='drawer';document.body.appendChild(d)}const bd={offers:S.offers.length,fa:sheetsForMe().length};
  d.innerHTML=`<div class="dbk" data-a="drawerX"></div><nav class="dpan" aria-label="Seções"><button data-a="toMenu">Trocar carreira</button><button class="${TAB==='home'?'on':''}" data-a="tab" data-t="home">Painel</button>${DSEC.map(([h,ks])=>`<button class="dgr" data-a="dsec" data-g="${h}"><span class="car" style="display:inline-block;transform:rotate(${DCL[h]?-90:0}deg)">▾</span> ${h}</button>${DCL[h]?'':ks.map(k=>`<button class="${TAB===k?'on':''}" data-a="tab" data-t="${k}">${DLB[k]}${bd[k]?` <b class="bd">${bd[k]}</b>`:''}</button>`).join('')}`).join('')}</nav>`;d.classList.add('on')}
 
 function nextStep(){const n=std(S.userTid).length,t=me();switch(S.phase){
@@ -961,6 +962,15 @@ function vCap(){const t=me(),v=V(),P=payroll(t.tid),ms=['Cap','NTMLE','TPMLE','R
 const emptyT=tid=>({tid,a:{p:[],k:[],st:[],c:0},b:{p:[],k:[],st:[],c:0}});
 const tradeT=()=>({sides:[{tid:S.userTid,...TRADE.a},{tid:TRADE.tid,...TRADE.b}]});
 function assetTxt(s){return [...s.p.map(id=>{const p=P_(id);return `${esc(p.name)} <small class="lbl">(${p.ovr} OVR, ${p.age}a, ${M(hit(p))} até ${sLbl(cexp(p.contract))})</small>`}),...s.k.map(id=>esc(pkLbl(PK(id)))),...(s.c?[M(s.c)+' em dinheiro']:[])].join('<br>')||'nada'}
+function vOffers(){const u=me();const av=a=>{const ps=(a.p||[]).map(P_).filter(Boolean),ks=(a.k||[]).map(PK).filter(Boolean);return `${ps.map(p=>`<div class="ofp">${face(p,34)}<div><button class="lnk" data-a="player" data-id="${p.id}" style="color:var(--org);text-decoration:none;font-weight:600">${esc(p.name)}</button><div class="lbl">${p.pos} · ${p.age}a · ${p.ovr}/${p.pot} · ${M(hit(p),2)}${p.contract?' até '+sLbl(cexp(p.contract)):''}</div></div></div>`).join('')}${ks.map(k=>`<div class="ofp"><span class="tag">Pick</span> ${esc(pkLbl(k))}</div>`).join('')}${a.c?`<div class="ofp"><span class="tag">$</span> ${M(a.c,2)} em dinheiro</div>`:''}${!ps.length&&!ks.length&&!a.c?'<div class="mut">nada</div>':''}`};
+ const cards=S.offers.map(of=>{const A=S.teams[of.T.sides[0].tid],r=tradeCheck(of.T),inS=sum((of.T.sides[0].p||[]).map(P_).filter(Boolean).map(p=>hit(p))),outS=sum((of.T.sides[1].p||[]).map(P_).filter(Boolean).map(p=>hit(p)));
+  return `<div class="card ofc"><div class="ofh">${badge(A,34)}<div><b>${esc(tname(A))}</b><div class="lbl">${A.won}-${A.lost} · ${A.strategy==='contend'?'disputando':'reconstruindo'} · expira em ${of.exp-S.tick} dia(s)</div></div></div>
+  <div class="ofg"><div><h4>Você recebe</h4>${av(of.T.sides[0])}</div><div><h4>Você envia</h4>${av(of.T.sides[1])}</div></div>
+  <p class="lbl" style="margin:.4em 0">Salários: entra ${M(inS,2)}, sai ${M(outS,2)} · sua folha ficaria em ${M(payroll(u.tid)+inS-outS)}</p>
+  ${r.ok?'<p class="ok" style="margin:.2em 0">✓ Troca válida pelas regras do CBA</p>':`<p class="bad" style="margin:.2em 0">✗ ${esc([...r.issues,...r.sides.flatMap(x=>x.iss)][0]||'')}</p>`}
+  <div class="btns"><button class="btn s" data-a="ofAcc" data-id="${of.id}" ${r.ok?'':'disabled'}>Aceitar</button><button class="btn g s" data-a="ofView" data-id="${of.id}">Abrir na tela de trocas</button><button class="btn g s" data-a="ofRej" data-id="${of.id}">Recusar</button></div></div>`}).join('');
+ return `<h1 class="dtitle">Propostas de troca</h1>${msgB()}<p class="sub">Ofertas que os outros times fizeram pelo seu elenco. Elas expiram depois de alguns dias; durante a temporada, chegam até o prazo de trocas.</p>${cards||`<div class="card"><p style="margin:0">Nenhuma proposta no momento.${S.phase==='season'&&S.round>=DEADLINE?' O prazo de trocas já passou.':''}</p></div>`}
+ ${tradeOpen()?`<div class="btns" style="margin-top:12px"><button class="btn g" data-a="ofAsk" ${S.propAsk===S.tick?'disabled':''}>${S.propAsk===S.tick?'Já consultou os outros times hoje':'Pedir propostas aos outros times'}</button></div>`:''}<h2 class="dh">Buscar troca</h2>${findCard()}`}
 function vTrade(){if(!TRADE)TRADE=emptyT(S.userTid===0?1:0);const okP=(id,tid)=>{const p=P_(id);return p&&p.tid===tid},okK=(id,tid)=>{const k=PK(id);return k&&k.tid===tid},okS=(id,tid)=>{const p=P_(id);return p&&p.tid===-1&&p.rights&&p.rights.tid===tid&&S.phase==='fa'};
  for(const [s,tid] of [['a',S.userTid],['b',TRADE.tid]]){const x=TRADE[s];x.p=x.p.filter(id=>okP(id,tid));x.k=x.k.filter(id=>okK(id,tid));x.st=(x.st||[]).filter(id=>okS(id,tid))}
  const T=tradeT(),res=tradeCheck(T),e=aiEval(T),u=me(),o=S.teams[TRADE.tid];
@@ -972,7 +982,7 @@ function vTrade(){if(!TRADE)TRADE=emptyT(S.userTid===0?1:0);const okP=(id,tid)=>
   <label class="fld">Dinheiro enviado (US$ milhões, máx. ${M(V().cash)}/temporada)<input class="inp" type="number" min="0" step="0.5" id="cash-${side}" value="${(TRADE[side].c/1000)||''}"></label>`};
  const sum2=r=>{const t=S.teams[r.tid];return `<div class="card"><h3>${sw(t,14)} ${t.ab}</h3><table><tbody><tr><td>Envia</td><td class="n">${M(r.out)}</td></tr><tr><td>Recebe</td><td class="n">${M(r.inn)}</td></tr><tr><td>Folha</td><td class="n">${M(r.before)} → <b>${M(r.after)}</b></td></tr></tbody></table><p style="margin:.5em 0 0">${zchip(zone(r.after))}</p>${r.notes.map(n=>`<div class="ok">✓ ${esc(n)}</div>`).join('')}${r.iss.map(n=>`<div class="bad">✗ ${esc(n)}</div>`).join('')}</div>`};
  const verdict=e.dv>e.need?`<b class="ok">${o.ab} aceitaria.</b>`:`<b class="bad">${o.ab} recusaria</b> — falta valor (~${Math.ceil(e.need-e.dv)} pts na escala deles).`;
- return `<h2>Central de trocas</h2>${msgB()}${(S.rumors||[]).length?`<div class="card" style="margin-bottom:16px"><h3>Rumores do mercado</h3>${S.rumors.slice(0,8).map(r=>`<div style="margin:.35em 0">${esc(r.m)} <small class="lbl">${esc(r.w)}</small></div>`).join('')}</div>`:''}${findCard()}${offers?`<div class="card"><h3>Propostas recebidas</h3>${offers}</div>`:''}
+ return `<h2>Central de trocas</h2>${msgB()}${(S.rumors||[]).length?`<div class="card" style="margin-bottom:16px"><h3>Rumores do mercado</h3>${S.rumors.slice(0,8).map(r=>`<div style="margin:.35em 0">${esc(r.m)} <small class="lbl">${esc(r.w)}</small></div>`).join('')}</div>`:''}${offers?`<div class="card"><h3>Propostas recebidas</h3>${offers}</div>`:''}
  <div class="card ${offers?'sec':''}" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label class="fld" style="margin:0">Parceiro <select class="inp" id="tpart">${S.teams.filter(t=>t.tid!==S.userTid).map(t=>`<option value="${t.tid}" ${t.tid===TRADE.tid?'selected':''}>${esc(tname(t))} · ${M(payroll(t.tid))}</option>`).join('')}</select></label>
  <span>${o.strategy==='contend'?'Disputando título':'Em reconstrução'} · ${zchip(zone(payroll(o.tid)))}</span><span style="margin-left:auto">${tradeOpen()?'Janela aberta':'<b class="bad">Janela fechada</b>'}</span></div>
  <div class="cols sec"><div class="card scroll"><h3>${u.ab} envia</h3>${list(u.tid,'a')}</div><div class="card scroll"><h3>${o.ab} envia</h3>${list(o.tid,'b')}</div></div>
@@ -1046,7 +1056,7 @@ function vFired(){const old=me();return `<section class="hero"><div><h1>Você fo
 
 function render(){if(!S){bnav();$('#top').innerHTML=`<div class="brand" data-a="toMenu" role="button" tabindex="0" title="Menu inicial" style="cursor:pointer"><svg class="ball" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ee6a24"/><path d="M1 12h22M12 1v22M4.5 4.5c4 3 4 12 0 15M19.5 4.5c-4 3-4 12 0 15" stroke="#161a21" stroke-width="1.4" fill="none"/></svg>Front Office GM</div><div class="when">${MENU==='home'?'Menu inicial':'Nova carreira'}</div>`;$('#tabs').innerHTML='';$('#main').innerHTML=vMenu();return}
  migrate();header();bnav();if(S.fired){$('#main').innerHTML=vFired();save();return}
- const fn={home:vHome,roster:vRoster,rot:vRot,cap:vCap,trade:vTrade,fa:vFA,draft:vDraft,stand:vStand,own:vOwn,league:vLeague,gm:vGM,stats:vStats,hist:vHist,rules:vRules,save:vSave,game:vGame,player:vPlayer}[TAB];$('#main').innerHTML=(TAB==='home'||TAB==='game'?strip():'')+subnav()+fn();MSG='';save()}
+ const fn={home:vHome,roster:vRoster,rot:vRot,cap:vCap,trade:vTrade,fa:vFA,draft:vDraft,stand:vStand,own:vOwn,league:vLeague,gm:vGM,stats:vStats,hist:vHist,rules:vRules,save:vSave,game:vGame,player:vPlayer,offers:vOffers}[TAB];$('#main').innerHTML=(TAB==='home'||TAB==='game'?strip():'')+subnav()+fn();MSG='';save()}
 
 function modal(h){$('#mbody').innerHTML=h;$('#modal').classList.add('on')}
 function closeM(){$('#modal').classList.remove('on')}
@@ -1164,6 +1174,8 @@ const A={
  tPropose:()=>{const T=tradeT(),r=tradeCheck(T);if(!r.ok)return;const e=aiEval(T);if(e.dv>e.need){applyTrade(T,r);MSG='Troca aceita!';TRADE=emptyT(TRADE.tid)}else MSG=`${abbr(TRADE.tid)} recusou a proposta.`},
  tBal:()=>{const t=S.teams[TRADE.tid];let e=aiEval(tradeT()),g=0;while(e.dv<=e.need&&g++<6){const def=e.need-e.dv,c=[...roster(S.userTid).filter(p=>!TRADE.a.p.includes(p.id)).map(p=>({x:'p',id:p.id,v:tv(p,t)})),...S.picks.filter(k=>k.tid===S.userTid&&!TRADE.a.k.includes(k.id)).map(k=>({x:'k',id:k.id,v:pkv(k,t)}))].filter(c=>c.v>0.5).sort((a,b)=>a.v-b.v);if(!c.length)break;const ch=c.find(c=>c.v>=def)||c[c.length-1];TRADE.a[ch.x].push(ch.id);e=aiEval(tradeT())}
   MSG=e.dv>e.need?`${abbr(TRADE.tid)} toparia assim. Confira se a troca ainda é legal pelo CBA.`:`Nem com isso ${abbr(TRADE.tid)} aceita.`},
+ ofView:d=>{const o=S.offers.find(x=>x.id===+d.id);if(!o)return;TRADE=emptyT(o.T.sides[0].tid);TRADE.a.p=[...(o.T.sides[1].p||[])];TRADE.a.k=[...(o.T.sides[1].k||[])];TRADE.b.p=[...(o.T.sides[0].p||[])];TRADE.b.k=[...(o.T.sides[0].k||[])];TRADE.a.c=o.T.sides[1].c||0;TRADE.b.c=o.T.sides[0].c||0;TAB='trade'},
+ ofAsk:()=>{S.propAsk=S.tick;const n=genOffers(3,25);MSG=n?`${n} nova(s) proposta(s) recebida(s).`:'Nenhum time fez proposta agora. Tente outro dia ou use a busca abaixo.'},
  ofAcc:d=>{const o=S.offers.find(x=>x.id===+d.id);if(!o)return;const r=tradeCheck(o.T);if(r.ok){applyTrade(o.T,r);MSG='Proposta aceita.'}S.offers=S.offers.filter(x=>x.id!==o.id)},ofRej:d=>{S.offers=S.offers.filter(x=>x.id!==+d.id)},
  exp:()=>{$('#exp').value=JSON.stringify(S);return 'keep'},copy:()=>{const x=$('#exp');if(!x.value)x.value=JSON.stringify(S);if(navigator.clipboard)navigator.clipboard.writeText(x.value).catch(()=>{});x.select();return 'keep'},
  imp:()=>{try{const x=JSON.parse($('#imp').value);if(!x.teams||!x.players)throw 0;S=x;S.cid='c'+Date.now().toString(36)+rint(10,99);TRADE=null;TAB='home';MSG='Carreira importada.';saveNow()}catch(e){MSG='Texto de save inválido.'}}
@@ -1282,6 +1294,13 @@ window.FO={go:k=>{TAB=k;render()},get S(){return S},fromData,fictional,startSeas
 .rmin{width:auto;min-height:30px;padding:2px 6px;font-size:14px}
 .rctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:4px 0 8px;font-size:14px}.rctl select{width:auto;min-height:32px;padding:2px 8px}
 .chk{display:flex;gap:8px;align-items:center}.chk input{width:18px;height:18px;accent-color:var(--org)}
+</style>
+<style>
+.ofc{margin-top:12px}.ofh{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.ofg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ofg h4{margin:0 0 6px;font-size:14px;color:var(--mut)}
+.ofp{display:flex;gap:8px;align-items:center;margin:5px 0;font-size:14px}.ofp .lbl{font-size:12px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mut)}
+@media (max-width:420px){.ofg{grid-template-columns:1fr}}
 </style>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});</script></body>
 </html>
