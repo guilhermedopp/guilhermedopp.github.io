@@ -1332,7 +1332,7 @@ function vMenu(){if(MENU==='new')return vNew();if(MENU==='pick')return vPick();c
 function vFired(){const old=me();return `<section class="hero"><div><h1>Você foi demitido</h1><p class="sub">O dono de ${esc(tname(old))} perdeu a paciência (avaliação ${ownerTotal(old).toFixed(2)}). Algumas franquias querem conversar:</p></div>
  <div class="teamgrid">${fireOffers(old).map(t=>`<button class="tcard" data-a="hire" data-id="${t.tid}">${badge(t,40)}<span><b>${esc(tname(t))}</b><br><span class="chip" style="--zc:${ZC[zone(payroll(t.tid))]}">${M(payroll(t.tid))}</span></span></button>`).join('')}</div></section>`}
 
-function render(){if(!S){bnav();$('#top').innerHTML=`<div class="brand" data-a="toMenu" role="button" tabindex="0" title="Menu inicial" style="cursor:pointer"><svg class="ball" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ee6a24"/><path d="M1 12h22M12 1v22M4.5 4.5c4 3 4 12 0 15M19.5 4.5c-4 3-4 12 0 15" stroke="#161a21" stroke-width="1.4" fill="none"/></svg>Front Office GM</div><div class="when">${MENU==='home'?'Menu inicial':'Nova carreira'}</div>`;$('#tabs').innerHTML='';$('#main').innerHTML=vMenu();return}
+function render(){if(!S){bnav();$('#top').innerHTML=`<div class="mtop"><div class="mbrand" data-a="toMenu" role="button" tabindex="0" title="Menu inicial"><svg class="ball" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ee6a24"/><path d="M1 12h22M12 1v22M4.5 4.5c4 3 4 12 0 15M19.5 4.5c-4 3-4 12 0 15" stroke="#161a21" stroke-width="1.4" fill="none"/></svg><span>Front Office GM</span></div><span class="mstep">${MENU==='home'?'Menu inicial':MENU==='new'?'Nova carreira · 1/2':'Nova carreira · 2/2'}</span></div>`;$('#tabs').innerHTML='';$('#main').innerHTML=vMenu();return}
  migrate();header();bnav();if(S.fired){$('#main').innerHTML=vFired();save();return}
  const fn={home:vHome,roster:vRoster,rot:vRot,cap:vCap,trade:vTrade,fa:vFA,draft:vDraft,stand:vStand,own:vOwn,league:vLeague,gm:vGM,stats:vStats,hist:vHist,rules:vRules,save:vSave,game:vGame,player:vPlayer,offers:vOffers,cut:vCut,plan:vPlan,imgs:vImgs,block:vBlock,prev:vPrev,sched:vSched,po:vPO,summ:vSumm,oeval:vOEval,resign:vResign}[TAB];$('#main').innerHTML=(TAB==='home'||TAB==='game'?strip():'')+subnav()+fn();MSG='';save()}
 
@@ -1659,6 +1659,9 @@ tr.fav td{background:color-mix(in srgb,#f5b301 8%,transparent)}
 <style>
 .uimg{position:relative;display:inline-block;flex:none;vertical-align:middle}.uimg img{width:100%;height:100%;object-fit:contain;display:block}.uimg .ufb{display:none}.uimg.err img{display:none}.uimg.err .ufb{display:block}
 .imgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px;margin-top:10px}.imgc{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.imgc .lnk{font-size:12px;cursor:pointer}
+</style>
+<style>
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:0 16px}.mbrand{display:flex;align-items:center;gap:10px;cursor:pointer;white-space:nowrap;font:700 22px/1 "Barlow Condensed",Barlow,sans-serif;color:#fff;letter-spacing:.2px}.mbrand .ball{width:26px;height:26px;flex:none}.mstep{font-size:13px;color:#c9ccd2;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;white-space:nowrap}
 </style>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});</script></body>
 </html>
