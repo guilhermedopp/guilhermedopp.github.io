@@ -7,6 +7,9 @@
 <meta name="description" content="Portfólio de Guilherme Pontes, estudante de Sistemas de Informação no IFAL e bolsista PIBIC/CNPq no INPE. Aplicações web e análise de dados de saúde pública.">
 <meta property="og:title" content="Guilherme Pontes">
 <meta property="og:description" content="Aplicações web e dados de saúde pública. Maceió, Alagoas.">
+<meta property="og:image" content="https://guilhermedopp.github.io/assets/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#082B45">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://guilhermedopp.github.io/">
 <link rel="canonical" href="https://guilhermedopp.github.io/">
@@ -14,79 +17,81 @@
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<div class="mar">
 <header class="topo faixa">
   <a class="nome" href="#inicio">Guilherme Pontes</a>
   <nav aria-label="Seções"><a href="#projetos">Projetos</a><a href="#trajetoria">Trajetória</a><a href="#contato">Contato</a></nav>
 </header>
+<section class="abertura faixa" id="inicio">
+  <h1>Construo sistemas web e investigo dados de saúde pública.</h1>
+  <div class="intro">
+    <p>Estudo Sistemas de Informação no IFAL, em Maceió, e sou bolsista PIBIC/CNPq no INPE. Procuro estágio, vaga júnior ou bolsa em desenvolvimento ou dados.</p>
+    <p class="acoes"><a class="botao" href="curriculo-guilherme-pontes.pdf">Baixar currículo</a><a href="mailto:guilhermepontespinto@gmail.com">Escrever um e-mail</a></p>
+  </div>
+</section>
+<section class="serie faixa" aria-labelledby="serie-t">
+  <div class="cab"><h2 id="serie-t">Onze anos de internações respiratórias em Botucatu/SP</h2><p class="leitura" id="leitura" aria-live="polite"></p></div>
+  <div class="quadro"><div class="anos" id="anos" aria-hidden="true"></div>
+    <div><div class="grade" id="grade" role="application" tabindex="0" aria-label="Internações respiratórias de 2015 a 2025. Use as setas para mudar de período."></div>
+    <div class="meses" id="meses" aria-hidden="true"></div></div></div>
+  <p class="nota"><span id="unidade">Cada ponto é uma semana</span>: quanto maior e mais claro, mais internações. Os dados vêm da minha pesquisa no PIBIC, com 14.291 registros do SUS. O outono tem a maior média diária.</p>
+  <noscript><p class="nota">O gráfico precisa de JavaScript. Os mesmos dados estão no <a href="https://guilhermedopp.github.io/datasus-botucatu-pibic/">painel da pesquisa</a>.</p></noscript>
+</section>
+</div>
 
-<main id="inicio">
-  <section class="abertura faixa">
-    <h1>Construo sistemas web e investigo dados de saúde pública.</h1>
-    <div class="intro">
-      <p>Estudo Sistemas de Informação no IFAL, em Maceió, e sou bolsista PIBIC/CNPq no INPE. Procuro estágio, vaga júnior ou bolsa em desenvolvimento ou dados, remoto ou em Maceió.</p>
-      <p class="acoes"><a class="botao" href="curriculo-guilherme-pontes.pdf">Baixar currículo (PDF)</a><a href="mailto:guilhermepontespinto@gmail.com">Escrever um e-mail</a></p>
+<main>
+<div id="projetos">
+  <article class="projeto p-dados"><div class="faixa">
+    <div class="telas"><img class="larga" src="assets/painel.webp" width="1440" height="900" alt="Painel de internações, com totais por grupo de doença e filtros por ano"><img class="cel" src="assets/painel-cel.webp" width="585" height="1170" alt="O mesmo painel no celular"></div>
+    <div class="texto">
+      <h2>Internações hospitalares em Botucatu</h2>
+      <p>Pipeline em Python que lê os arquivos públicos do DATASUS e gera uma série diária de 2015 a 2025, com painel aberto e testes automatizados.</p>
+      <p>O DATASUS organiza os arquivos pelo mês de processamento, então parte das internações do fim do ano some para quem lê só os arquivos daquele ano. Corrigir isso recuperou 10% das cardiovasculares e 3,1% das respiratórias.</p>
+      <dl><dt>Meu papel</dt><dd>Pesquisador bolsista, com orientação de Cassia Lemos (INPE) e coorientação de Karina Patrício (UNESP)</dd><dt>Tecnologias</dt><dd>Python, Pandas, JavaScript, Apache ECharts</dd></dl>
+      <p class="links"><a href="https://guilhermedopp.github.io/datasus-botucatu-pibic/">Abrir painel</a><a href="https://github.com/guilhermedopp/datasus-botucatu-pibic">Ver código</a></p>
     </div>
-  </section>
+  </div></article>
 
-  <section class="serie" aria-labelledby="serie-t">
-    <div class="faixa">
-      <h2 id="serie-t">Onze anos de internações respiratórias em Botucatu/SP</h2>
-      <p class="leitura" id="leitura" aria-live="polite">Cada quadrado é uma semana.</p>
-      <div class="quadro"><div class="anos" id="anos" aria-hidden="true"></div>
-        <div><div class="grade" id="grade" role="application" tabindex="0" aria-label="Internações por semana, 2015 a 2025. Use as setas para mudar de semana."></div>
-        <div class="meses" id="meses" aria-hidden="true"></div></div></div>
-      <div class="legenda"><span class="escala"><span>Menos internações</span><i class="n0"></i><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i><span>Mais</span></span><span><i class="onda"></i>Semana com onda de calor</span></div>
-      <p class="nota">Cada quadrado é uma semana; toque em um para ver o total. São 14.291 internações pelo SUS, da série que montei na pesquisa do PIBIC. O outono concentra a maior média diária. Já a relação com as ondas de calor é inconclusiva. <a href="https://guilhermedopp.github.io/datasus-botucatu-pibic/">Explorar o painel completo</a></p>
-      <noscript><p class="nota">O gráfico precisa de JavaScript. O painel completo está no link acima.</p></noscript>
+  <article class="projeto p-calor"><div class="faixa">
+    <div class="caixa"><img id="caixa" src="assets/alerta-calor.webp" width="800" height="800" alt="Modelo 3D da caixa do alerta de calor, com luz circular, alto-falante e entradas de ar"><button type="button" id="abrir" aria-pressed="false">Ver por dentro</button></div>
+    <div class="texto">
+      <h2>Alerta de calor para idosos</h2>
+      <p>Uma caixa de baixo custo que mede o calor do quarto, estima o risco para o corpo e avisa o cuidador, mesmo sem internet. A meta é custar menos de R$ 60.</p>
+      <div class="barras" role="img" aria-label="Alarmes falsos em simulação: limite fixo de calor, 3.445; IA na caixa, 784.">
+        <p>Alarmes falsos em simulação</p>
+        <div><span>Limite fixo de calor</span><i style="width:100%"></i><b>3.445</b></div>
+        <div><span>IA de 2 KB na caixa</span><i style="width:22.8%"></i><b>784</b></div>
+      </div>
+      <p>Ainda falta calibrar com dados reais. O projeto avançou de fase no AI4Good, da Brazil Conference 2027.</p>
+      <dl><dt>Meu papel</dt><dd>Hardware, firmware e IA. Projeto com Matheus Henrique Pimentel, orientado por Elvys Soares e Edison Camilo (IFAL)</dd><dt>Tecnologias</dt><dd>ESP32, C, Python, KiCad, impressão 3D</dd></dl>
+      <p class="links"><a href="https://github.com/guilhermedopp/alerta-calor">Ver código e documentos</a></p>
     </div>
-  </section>
+  </div></article>
 
-  <section class="faixa" id="projetos">
-    <h2>Projetos</h2>
+  <article class="projeto p-rastria"><div class="faixa">
+    <div class="telas"><img class="larga" src="assets/rastria.webp" width="1440" height="900" alt="Página inicial do Rastria, com exemplos de registros de pressão arterial e glicemia"><img class="cel" src="assets/rastria-cel.webp" width="585" height="1170" alt="Página inicial do Rastria no celular"></div>
+    <div class="texto">
+      <h2>Rastria</h2>
+      <p>Plataforma para instituições acompanharem a saúde e o desempenho físico de seus integrantes. A gestão recebe indicadores agregados e o dado clínico fica com o profissional de saúde.</p>
+      <p>Está em produção e foi submetida ao Programa Centelha 3.</p>
+      <dl><dt>Meu papel</dt><dd>Cofundador, com três colegas. Fiz login por CPF, proteção de rotas por papel, upload de exames e planilhas e registro de acesso ao prontuário</dd><dt>Tecnologias</dt><dd>React, Tailwind CSS, Django REST Framework, PostgreSQL</dd></dl>
+      <p class="links"><a href="https://rastria.up.railway.app">Abrir site</a><a href="https://github.com/Dom1ng0s/RastrIA">Ver código</a></p>
+    </div>
+  </div></article>
+</div>
 
-    <article class="projeto">
-      <figure><img src="assets/painel.webp" width="1280" height="800" alt="Painel de internações com totais por grupo de doença e filtros por ano"></figure>
-      <div>
-        <h3>Internações hospitalares em Botucatu</h3>
-        <p>Pipeline em Python que lê os arquivos públicos do DATASUS e gera uma série diária de 2015 a 2025, com painel aberto e testes automatizados.</p>
-        <p>O DATASUS organiza os arquivos pelo mês de processamento, então parte das internações do fim do ano some para quem lê só os arquivos daquele ano. Corrigir isso recuperou 10% das cardiovasculares e 3,1% das respiratórias.</p>
-        <dl><dt>Meu papel</dt><dd>Pesquisador bolsista, com orientação de Cassia Lemos (INPE) e coorientação de Karina Patrício (UNESP)</dd><dt>Tecnologias</dt><dd>Python, Pandas, JavaScript, Apache ECharts</dd></dl>
-        <p class="links"><a href="https://guilhermedopp.github.io/datasus-botucatu-pibic/">Abrir painel</a><a href="https://github.com/guilhermedopp/datasus-botucatu-pibic">Ver código</a></p>
-      </div>
-    </article>
+<section class="faixa outros">
+  <h2>Mais projetos</h2>
+  <ul class="lista">
+    <li><a href="https://github.com/guilhermedopp/nba-analytics-platform">Análise de dados da NBA</a><span>Extrai estatísticas da liga, calcula métricas de eficiência e mostra tudo em um painel com filtros.</span><span>Python, PostgreSQL, Docker, Streamlit</span></li>
+    <li><a href="https://github.com/guilhermedopp/viver-mais">VIVER+</a><span>Rede social para pessoas com mais de 60 anos, com chat, grupos, notificações em tempo real e uso offline. Em equipe.</span><span>Java, Javalin, MySQL, WebSocket</span></li>
+    <li><a href="https://github.com/EnioJr18/SIGEO-PS">SIGEO-PS</a><span>Mapa que liga voluntários a projetos sociais. Em equipe, fiz autenticação, cadastro e perfil no backend.</span><span>Django, PostGIS, JWT, React</span></li>
+    <li><a href="https://github.com/copa-jumentus/CopaJumentus27">Sorteio da Copa Jumentus</a><span>Sorteio equilibrado de oito times para um campeonato entre amigos, com revelação ao vivo.</span><span>TypeScript, Next.js, Google Sheets</span></li>
+    <li><a href="https://github.com/guilhermedopp/sistema-agendamento-barbearia">Agenda de barbearia</a><span>Agendamento com painel de administração, controle de acesso e bloqueio de horários duplicados.</span><span>Node.js, Express, Sequelize</span></li>
+  </ul>
+</section>
 
-    <article class="projeto">
-      <figure><img src="assets/alerta-calor.webp" width="900" height="800" alt="Modelo 3D da caixa do alerta de calor, com luz circular, alto-falante e entradas de ar"></figure>
-      <div>
-        <h3>Alerta de calor para idosos</h3>
-        <p>Uma caixa de baixo custo que mede o calor do quarto, estima o risco para o corpo e avisa o cuidador, mesmo sem internet. A meta é custar menos de R$ 60.</p>
-        <p>A rede neural de 2 KB roda na própria caixa. Em simulação, deu 77% menos alarmes falsos que um limite fixo de calor. Falta calibrar com dados reais. O projeto avançou de fase no AI4Good, da Brazil Conference 2027.</p>
-        <dl><dt>Meu papel</dt><dd>Hardware, firmware e IA. Projeto com Matheus Henrique Pimentel, orientado por Elvys Soares e Edison Camilo (IFAL)</dd><dt>Tecnologias</dt><dd>ESP32, C, Python, KiCad, impressão 3D</dd></dl>
-        <p class="links"><a href="https://github.com/guilhermedopp/alerta-calor">Ver código e documentos</a></p>
-      </div>
-    </article>
-
-    <article class="projeto">
-      <figure><img src="assets/rastria.webp" width="1280" height="632" alt="Página inicial do Rastria, com exemplos de registros de pressão arterial e glicemia"></figure>
-      <div>
-        <h3>Rastria</h3>
-        <p>Plataforma para instituições acompanharem a saúde e o desempenho físico de seus integrantes. Cada papel vê só o que precisa: a gestão recebe indicadores agregados e o dado clínico fica com o profissional de saúde.</p>
-        <p>Está em produção e foi submetida ao Programa Centelha 3.</p>
-        <dl><dt>Meu papel</dt><dd>Cofundador, com três colegas. Fiz login por CPF, proteção de rotas por papel, upload de exames e planilhas, registro de acesso ao prontuário e melhorias de acessibilidade</dd><dt>Tecnologias</dt><dd>React, Tailwind CSS, Django REST Framework, PostgreSQL</dd></dl>
-        <p class="links"><a href="https://rastria.up.railway.app">Abrir site</a><a href="https://github.com/Dom1ng0s/RastrIA">Ver código</a></p>
-      </div>
-    </article>
-
-    <h3 class="mais">Outros trabalhos em equipe</h3>
-    <ul class="lista">
-      <li><a href="https://github.com/EnioJr18/SIGEO-PS">SIGEO-PS</a><span>Mapa que liga voluntários a projetos sociais. Fiz autenticação JWT, cadastro e perfil no backend.</span><span>Django, PostGIS, React</span></li>
-      <li><a href="https://github.com/guilhermedopp/viver-mais">VIVER+</a><span>Rede social instalável para pessoas com mais de 60 anos, com uso offline.</span><span>Java, Javalin, MySQL</span></li>
-      <li><a href="https://github.com/copa-jumentus/CopaJumentus27">Sorteio da Copa Jumentus</a><span>Sorteio equilibrado de oito times para um campeonato de futebol entre amigos, com revelação ao vivo.</span><span>TypeScript, Google Sheets</span></li>
-      <li><a href="https://github.com/guilhermedopp/projeto-farmacia-lnpg">API de farmácia</a><span>Controle de estoque e vendas, com validação de entradas.</span><span>Flask, Marshmallow</span></li>
-    </ul>
-  </section>
-
-  <section class="faixa colunas" id="trajetoria">
+<section class="faixa colunas" id="trajetoria">
     <div>
       <h2>Trajetória</h2>
       <ul class="tempo">
@@ -102,6 +107,7 @@
         <dt>Dados</dt><dd>Pandas, Streamlit, Plotly, ECharts, séries temporais</dd>
         <dt>Bancos</dt><dd>PostgreSQL, MySQL, Oracle, SQLite</dd>
         <dt>Front-end</dt><dd>JavaScript, React, Tailwind CSS</dd>
+        <dt>Infraestrutura</dt><dd>Docker, Git, Railway, Linux (noções)</dd>
         <dt>Idiomas</dt><dd>Inglês intermediário/avançado, espanhol básico</dd>
       </dl>
     </div>
